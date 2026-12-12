@@ -1,0 +1,114 @@
+/* Jellyfin Calm Theme — base inicial
+ * Paleta calma, baixa saturação, acento mint/teal.
+ * Este arquivo é uma base conservadora: ajuste tokens e teste antes de ampliar.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Fundos */
+  --calm-bg: #0f151b;
+  --calm-bg-elevated: #141c24;
+  --calm-surface: #18222b;
+  --calm-surface-soft: #1d2832;
+
+  /* Texto */
+  --calm-text: #dce4ea;
+  --calm-text-muted: #a7b4be;
+
+  /* Contorno */
+  --calm-border: #2a3642;
+  --calm-border-strong: #3b4957;
+
+  /* Acento / foco */
+  --calm-accent: #79d9c3;
+  --calm-accent-strong: #5fbfae;
+  --calm-accent-soft: rgba(121, 217, 195, 0.14);
+  --calm-focus: #93e6d6;
+
+  /* Estados */
+  --calm-warning: #e6c48a;
+  --calm-danger: #e29a8e;
+
+  /* Forma / movimento */
+  --calm-radius: 14px;
+  --calm-radius-sm: 9px;
+  --calm-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  --calm-transition: 160ms ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--calm-bg);
+}
+
+body {
+  background: var(--calm-bg);
+  color: var(--calm-text);
+}
+
+/* Cabeçalho mais sólido, sem blur pesado nesta base. */
+.skinHeader {
+  background-color: rgba(15, 21, 27, 0.92);
+  border-bottom: 1px solid var(--calm-border);
+}
+
+/* Cartões: superfície discreta e contorno suave. */
+.cardBox,
+.visualCardBox {
+  background-color: var(--calm-surface);
+  border: 1px solid var(--calm-border);
+  border-radius: var(--calm-radius);
+}
+
+.cardBox {
+  transition:
+    border-color var(--calm-transition),
+    transform var(--calm-transition);
+}
+
+.cardBox:hover,
+.visualCardBox:hover {
+  border-color: var(--calm-border-strong);
+  transform: translateY(-2px);
+}
+
+/* Foco sempre visível; não remova controles para “limpar” a interface. */
+:focus-visible {
+  outline: 2px solid var(--calm-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--calm-accent-soft);
+  color: var(--calm-text);
+}
+
+/* Scrollbars discretas; sem cor forte. */
+* {
+  scrollbar-color: var(--calm-border-strong) var(--calm-bg);
+  scrollbar-width: thin;
+}
+
+/* Respeita quem prefere menos animação. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Próximos passos sugeridos:
+   - player e controles de transcode
+   - cartões de continue watching / next up
+   - páginas de detalhe e lista de episódios
+   - mobile/TV e ajustes de densidade
+   - modo claro, se desejado
+*/
