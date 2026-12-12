@@ -9,12 +9,12 @@ Tema CSS inicial para Jellyfin, com uma base calma, baixa saturação e foco em 
 Depois que o repositório estiver público, use o link jsDelivr no campo Custom CSS do Jellyfin:
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/SEU-USUARIO/jellyfin-calm-theme@main/jellyfin-calm-theme.css");
+@import url("https://cdn.jsdelivr.net/gh/Diego310589/jellyfin-calm-theme@main/jellyfin-calm-theme.css");
 ```
 
-Substitua `SEU-USUARIO` pelo seu usuário/org. O link final será informado após a criação do repositório.
+O repositório é público: **https://github.com/Diego310589/jellyfin-calm-theme**
 
-O repositório precisa ser público para o jsDelivr servir o CSS. Se você preferir um repositório privado, o import não funcionará via jsDelivr; nesse caso, será necessário servir o CSS de um endereço público ou hospedado por você.
+O jsDelivr serve o CSS porque o repositório é público. Se você preferir um repositório privado, o import não funcionará via jsDelivr; nesse caso, será necessário servir o CSS de um endereço público ou hospedado por você.
 
 ## Instalação
 
