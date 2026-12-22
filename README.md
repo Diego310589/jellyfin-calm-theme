@@ -1,8 +1,8 @@
 # Jellyfin Calm Theme
 
-Tema CSS inicial para Jellyfin, com uma base calma, baixa saturação e foco em conforto visual. O projeto começa conservador: tokens de cor/design, ajustes leves de fundo, cartões, cabeçalho, foco e acessibilidade — para a gente aperfeiçoar com o tempo.
+Tema CSS para Jellyfin, com base calma, baixa saturação e foco em conforto visual. O projeto começa conservador: tokens de cor/design, ajustes leves de fundo, cartões, cabeçalho, foco e acessibilidade — para a gente aperfeiçoar com o tempo.
 
-> Status: esboço inicial. Não está validado em todas as versões/clientes do Jellyfin. Teste primeiro em um perfil e mantenha uma forma de remover o CSS rapidamente.
+> Status: baseline consolidado para **Jellyfin 10.11.11 (web)**. Ainda é base, não tema completo: só cabeçalho e cartões têm regra própria. Não está validado em todas as versões/clientes do Jellyfin. Teste primeiro em um perfil e mantenha uma forma de remover o CSS rapidamente.
 
 ## Link de importação
 
@@ -16,16 +16,40 @@ O repositório é público: **https://github.com/Diego310589/jellyfin-calm-theme
 
 O jsDelivr serve o CSS porque o repositório é público. Se você preferir um repositório privado, o import não funcionará via jsDelivr; nesse caso, será necessário servir o CSS de um endereço público ou hospedado por você.
 
+### Pinagem e cache
+
+`@main` serve o CSS mais recente, mas o jsDelivr cacheia por horas: depois de uma edição você pode ver a versão velha por um tempo. O caminho de diagnóstico é o purge:
+
+```
+https://purge.jsdelivr.net/gh/Diego310589/jellyfin-calm-theme@main/jellyfin-calm-theme.css
+```
+
+Para estabilidade, pinar por tag ou commit (por exemplo `@v0.1.0`) é mais seguro — mas só depois que a tag existir no remoto. Hoje a tag é local, sem push aprovado.
+
 ## Instalação
 
 1. Escolha o escopo:
-   - **Todo o servidor:** Dashboard → General (ou Branding, em versões mais recentes) → Custom CSS.
-   - **Só o seu perfil:** User → Profile/Display → Custom CSS (onde disponível no seu cliente/versão).
+   - **Todo o servidor:** Dashboard → **Branding** → Custom CSS (caminho confirmado no código do 10.11.11: `src/apps/dashboard/routes/branding/index.tsx`, string `LabelCustomCss`).
+   - **Só o seu perfil:** há também um campo Custom CSS por usuário (`useUserSettings`). O "Custom CSS local por cliente" (`LabelLocalCustomCss`) aparece apenas no app **experimental**, não na interface estável.
 2. Cole a linha `@import` e salve.
 3. Recarregue com hard refresh (Ctrl/Cmd + Shift + R) ou reinicie o cliente/app, conforme o caso.
 4. Teste home, biblioteca, detalhe, player, mobile e TV. Se algo quebrar, remova a linha do Custom CSS para voltar ao anterior.
 
 Se você usa reverse proxy/CSP, o navegador pode bloquear o CDN. Nesse caso, permita `cdn.jsdelivr.net` no `style-src` (ou sirva o CSS localmente). Sem isso, o tema pode não carregar.
+
+## Matriz de clientes
+
+O Custom CSS do Jellyfin alcança a **interface web**. Clientes nativos normalmente não recebem esse CSS.
+
+| Cliente | Recebe o Custom CSS? | Situação |
+|---|---|---|
+| Web em PC/notebook (10.11.11) | Sim | Alvo principal. Auditoria de seletores feita; harness estático montado |
+| Celular — app oficial (Android/iOS) | Não (app nativo não aplica CSS custom) | Fora de escopo |
+| Celular — navegador | Sim | Mesmo caminho do web |
+| Fire TV Stick HD — app/sideload nativo | Não | Fora de escopo |
+| Fire TV — navegador/Silk | Sim, mas sem hover real | Precisa de teste no cliente |
+
+Não conferi ainda se seu celular é app ou navegador, nem se o Fire TV usa app nativo ou Silk. Isso define escopo: se for app nativo, não é o tema que falha — é o cliente que não tem canal de CSS.
 
 ## Cores base
 
@@ -41,10 +65,32 @@ A paleta usa tons frios/neutralizados e um acento mint/teal, sem cores neon:
 
 O objetivo é contraste confortável e menos cansaço visual, não um tema “cristal” pesado. Os tokens estão no topo do CSS; mudar ali é o caminho mais simples para ajustar a cara do tema.
 
+## Estado de verificação
+
+- **Auditoria de seletores** em `docs/selectors-10.11.11.md`, gerada por `tools/audit-selectors.mjs` a partir do tarball oficial da tag `v10.11.11` (SHA do tarball: `b0208cb217d4584a8fd238b414ea77ba50e299c40ef16c3bc2c362545a7d0029`; 881 arquivos de `src/` escaneados).
+- **Presentes na fonte:** `.skinHeader` (40 ocorrências / 17 arquivos), `.cardBox` (34 / 11), `.visualCardBox` (35 / 7), `.itemDetailPage` (4 / 2).
+- **Ausentes na fonte:** `.skinHeaderwithbackground`, `.cardBoxpressed`, `.cardHighlighting`, `.card-focusable` (0 ocorrências) — as regras correspondentes não têm alvo na versão auditada.
+- **Sem variáveis CSS nativas** (`--*`) definidas em `src/styles` ou `src/components` nessa versão; o namespace `--calm-*` não colide com o que o cliente já expõe.
+- **Injeção:** `src/components/CustomCss.tsx` renderiza `<style>` inline; `AppLayout` monta `AppBody` → `Outlet` → `ThemeCss` → `CustomCss`. O CSS customizado vem depois do tema, o que favorece a ordem de cascata (regras iguais vencem pela ordem).
+- **Harness:** `preview/harness.html` é scaffold estático, **não é** o Jellyfin. Verificação estática feita: o link resolve para `jellyfin-calm-theme.css` (2492 caracteres), as regras `.cardBox`/`.skinHeader` existem no CSS e as chaves estão balanceadas. Aplicação visual no navegador **não foi conferida** — o browser de teste não subiu neste ambiente (Chromium sem `libnspr4`).
+- **CDN:** link jsDelivr responde HTTP 200 com sha256 idêntico ao arquivo local (verificado antes desta rodada).
+
+## Diagnóstico: “não aplicou”
+
+Três causas produzem a mesma tela para o usuário e se diagnosticam de formas diferentes:
+
+1. **Bloqueio/entrega:** CSP ou reverse proxy bloqueando `cdn.jsdelivr.net`; ou o navegador/serviço servindo o CSS antigo. Cheque no DevTools: a requisição do CSS deve ser 200 e aparecer no `<head>`/estilo inline.
+2. **Cache:** jsDelivr com `@main`, service worker do próprio Jellyfin ou cache do navegador. Use o purge acima + hard refresh.
+3. **Seletor/versão:** a classe existe na fonte mas não no DOM renderizado da sua versão, ou foi renomeada. Confira `docs/selectors-10.11.11.md` e inspecione o elemento no navegador.
+
 ## Estrutura
 
 - `jellyfin-calm-theme.css` — base CSS, tokens e primeiros ajustes.
 - `README.md` — instalação, cores, uso e próximos passos.
+- `docs/selectors-10.11.11.md` — auditoria de seletores da 10.11.11 (com proveniência).
+- `tools/audit-selectors.mjs` — regenera a auditoria a partir de um checkout local do jellyfin-web.
+- `preview/harness.html` — scaffold estático para ver cascata e foco (proxy, não réplica).
+- `CHANGELOG.md` — registro de mudanças.
 - `LICENSE` — MIT.
 
 ## Como personalizar
@@ -62,11 +108,14 @@ O CSS não modifica arquivos internos do Jellyfin, não adiciona JS e não depen
 
 ## Próximos passos
 
-- Modo claro (se quiser) e teste de contraste.
-- Ajustes de player, cards de continuação, páginas de detalhe e lista de episódios.
-- Mobile/TV e performance.
-- Add-ons opcionais (logos, gradientes, etc.), sempre com separação/clareza.
-- Pinagem de versão do CSS em vez de `@main`, quando estabilizar.
+- Um bloco visual por vez: player/controles, continue watching/next up, detalhe e episódios — sempre via tokens, sem `!important` em massa.
+- Envolver efeitos de hover em `@media (hover: hover) and (pointer: fine)` (em TV não há hover) e garantir affordance por `:focus-visible`.
+- Fixar a versão do CSS em vez de `@main` quando estabilizar.
+- Testar no cliente real (10.11.11) e registrar o resultado; o harness não substitui isso.
+
+## Histórico e autoria
+
+Os commits iniciais têm autor `Dionísio <dionisio@users.noreply.github.com>`; os commits desta rodada saem com `Diego <Diego310589@users.noreply.github.com>`. O histórico publicado não foi reescrito sem pedido explícito.
 
 ## Licença
 

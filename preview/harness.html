@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calm Theme — harness (scaffold, não é Jellyfin)</title>
+<link rel="stylesheet" href="../jellyfin-calm-theme.css">
+<style>
+  /* Apenas andaimes do harness. O tema entra pelo link acima. */
+  :root { --harness-gap: 16px; }
+  body { margin: 0; }
+  .harness-bar {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    padding: 12px 16px; font: 14px/1.4 system-ui, sans-serif;
+  }
+  .harness-bar strong { font-weight: 600; }
+  .harness-bar code { background: rgba(0,0,0,.18); padding: 1px 5px; border-radius: 4px; }
+  .harness-bar button {
+    font: inherit; padding: 6px 12px; border-radius: 8px;
+    border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer;
+  }
+  .harness-main { max-width: 1100px; margin: 0 auto; padding: 0 16px 48px; }
+  .harness-note {
+    border: 1px dashed currentColor; border-radius: 10px; padding: 12px 14px; margin: 16px 0 24px;
+    font: 14px/1.5 system-ui, sans-serif;
+  }
+  .harness-grid {
+    display: grid; gap: var(--harness-gap);
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  .harness-card {
+    min-height: 140px; padding: 12px;
+    font: 13px/1.4 system-ui, sans-serif;
+  }
+  .harness-card h3 { margin: 0 0 6px; font-size: 14px; }
+  .harness-card p { margin: 0; opacity: .85; }
+  .harness-detail { margin-top: 28px; padding: 16px; }
+  .harness-detail h2 { margin: 0 0 8px; font-size: 18px; }
+  .harness-list { margin: 0; padding-left: 18px; }
+  .harness-list li { margin: 6px 0; }
+  .harness-foot {
+    margin-top: 32px; padding: 12px 16px; font: 12px/1.5 system-ui, sans-serif; opacity: .7;
+  }
+</style>
+</head>
+<body>
+
+<header class="skinHeader harness-header">
+  <div class="harness-bar">
+    <strong>harness · scaffold</strong>
+    <span>Classes reais do 10.11.11: <code>.skinHeader</code>, <code>.cardBox</code>, <code>.visualCardBox</code>, <code>.itemDetailPage</code>.</span>
+    <button type="button" id="toggle-theme">sem tema</button>
+  </div>
+</header>
+
+<main class="harness-main">
+  <p class="harness-note">
+    <strong>O que este arquivo é:</strong> um andaime estático para ver cascata e foco.
+    <strong>Não é</strong> o Jellyfin: a estrutura ao redor das classes é assumida, e nada aqui substitui teste no cliente real.
+    Validado em harness <em>não</em> significa validado em 10.11.11.
+  </p>
+
+  <h2>Biblioteca (grid de cards)</h2>
+  <div class="harness-grid">
+    <div class="cardBox harness-card">
+      <h3>Continue watching</h3>
+      <p>Card padrão <code>.cardBox</code> com <code>.cardPadder</code>.</p>
+    </div>
+    <div class="cardBox harness-card">
+      <h3>Próximo</h3>
+      <p>Segundo card, para comparar estados.</p>
+    </div>
+    <div class="visualCardBox harness-card">
+      <h3>Backdrop</h3>
+      <p><code>.visualCardBox</code> — superfície visual.</p>
+    </div>
+    <div class="cardBox harness-card">
+      <h3>Item</h3>
+      <p>Quarto card.</p>
+    </div>
+  </div>
+
+  <section class="itemDetailPage harness-detail">
+    <h2>Página de detalhe</h2>
+    <p>Só a classe <code>.itemDetailPage</code> é usada aqui. O tema atual não tem regra própria para ela — este bloco existe para você ver que ela <em>existe</em> e não estilhaça o layout.</p>
+    <ul class="harness-list">
+      <li>Lista de episódios (andaime).</li>
+      <li>Metadados e ações (andaime).</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="harness-foot">
+  Foco visível, seleção e scrollbar vêm do tema. Em TV, <code>:hover</code> não dispara — navegação deve depender de <code>:focus-visible</code>.
+</footer>
+
+<script>
+  const link = document.querySelector('link[rel="stylesheet"]');
+  const btn = document.getElementById('toggle-theme');
+  btn.addEventListener('click', () => {
+    const off = link.disabled;
+    link.disabled = !off;
+    btn.textContent = off ? 'sem tema' : 'com tema';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto. Formato inspirado em Keep a Changelog; versões semânticas.
+
+## [0.1.0] — 2026-12-20
+
+Baseline consolidado para o cliente web do **Jellyfin 10.11.11**, sem alteração de visual.
+
+### Adicionado
+- `docs/selectors-10.11.11.md` — auditoria de seletores contra a tag `v10.11.11` (fonte: tarball oficial, SHA registrado).
+- `tools/audit-selectors.mjs` — regenera a auditoria a partir de um checkout local do jellyfin-web; sai com `SKIP` se não houver `--dir`.
+- `preview/harness.html` — andaime estático com as classes reais (`skinHeader`, `cardBox`, `visualCardBox`, `itemDetailPage`), rotulado como proxy e não como réplica do Jellyfin.
+- README — matriz de clientes, diagnóstico de "não aplicou", nota de autoria e pinagem de versão.
+
+### Verificado
+- Seletores ativos na 10.11.11: `.skinHeader` (40 ocorrências / 17 arquivos), `.cardBox` (34 / 11), `.visualCardBox` (35 / 7), `.itemDetailPage` (4 / 2).
+- Variantes ausentes na fonte: `.skinHeaderwithbackground`, `.cardBoxpressed`, `.cardHighlighting`, `.card-focusable` (0 ocorrências) — as regras correspondentes não têm alvo.
+- Nenhuma variável CSS nativa (`--*`) definida em `src/styles` ou `src/components` nessa versão; o namespace `--calm-*` não colide.
+- Ponto de injeção: `src/components/CustomCss.tsx` renderiza `<style>` inline; `AppLayout` monta `AppBody` → `Outlet` → `ThemeCss` → `CustomCss`.
+- Link jsDelivr: HTTP 200, SHA256 idêntico ao arquivo local.
+- Harness: verificação **estática** (não visual) — o link `../jellyfin-calm-theme.css` resolve para o arquivo local (2492 bytes), o CSS tem regras `.cardBox`/`.skinHeader` e as chaves estão balanceadas. O browser de teste não subiu neste ambiente (Chromium sem `libnspr4`), então aplicação visual no harness **não foi conferida**.
+
+### Não verificado
+- Comportamento real no cliente: web em PC/notebook é o único alvo assumido. Celular e Fire TV dependem do cliente (app nativo não recebe Custom CSS).
+- Nenhuma mudança visual foi feita nesta rodada.
+
+### Histórico
+Commits anteriores têm autor `Dionísio <dionisio@users.noreply.github.com>`; commits desta rodada saem com `Diego <Diego310589@users.noreply.github.com>`. Histórico publicado não foi reescrito.
