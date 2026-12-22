@@ -21,6 +21,7 @@ Cobertura ampliada, **paleta inalterada**.
 ### Verificado
 - `tools/check-selectors.mjs`: 39 classes do CSS, todas com alvo na fonte v10.11.11 (exit 0).
 - CSS: chaves balanceadas (37/37), nenhum valor hexadecimal fora de `:root`, `!important` apenas no bloco `prefers-reduced-motion`.
+- Tags `v0.1.0` e `v0.2.0` publicadas no remoto; jsDelivr serve o caminho pinado (`@v0.1.0` = 2513 bytes, `@v0.2.0` = 5280 bytes, sha256 idêntico ao disco).
 
 ### Não verificado
 - Aplicação visual no cliente real. O browser deste ambiente não sobe (Chromium sem `libnspr4`), então a conferência é estática.
