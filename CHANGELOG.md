@@ -20,8 +20,11 @@ Baseline consolidado para o cliente web do **Jellyfin 10.11.11**, sem alteraçã
 - Link jsDelivr: HTTP 200, SHA256 idêntico ao arquivo local.
 - Harness: verificação **estática** (não visual) — o link `../jellyfin-calm-theme.css` resolve para o arquivo local (2492 bytes), o CSS tem regras `.cardBox`/`.skinHeader` e as chaves estão balanceadas. O browser de teste não subiu neste ambiente (Chromium sem `libnspr4`), então aplicação visual no harness **não foi conferida**.
 
+### Escopo de clientes
+Confirmado com Diego: celular e Fire TV Stick HD usam o **app oficial**, que não recebe Custom CSS. O único alvo em escopo é a interface web (PC/notebook). Se um dia for necessário o mesmo visual nesses clientes, o caminho é o navegador (ex.: Silk no Fire TV), não o app.
+
 ### Não verificado
-- Comportamento real no cliente: web em PC/notebook é o único alvo assumido. Celular e Fire TV dependem do cliente (app nativo não recebe Custom CSS).
+- Comportamento real no cliente 10.11.11 no navegador (PC/notebook) — pendente.
 - Nenhuma mudança visual foi feita nesta rodada.
 
 ### Histórico

@@ -33,7 +33,7 @@ Para estabilidade, pinar por tag ou commit (por exemplo `@v0.1.0`) é mais segur
    - **Só o seu perfil:** há também um campo Custom CSS por usuário (`useUserSettings`). O "Custom CSS local por cliente" (`LabelLocalCustomCss`) aparece apenas no app **experimental**, não na interface estável.
 2. Cole a linha `@import` e salve.
 3. Recarregue com hard refresh (Ctrl/Cmd + Shift + R) ou reinicie o cliente/app, conforme o caso.
-4. Teste home, biblioteca, detalhe, player, mobile e TV. Se algo quebrar, remova a linha do Custom CSS para voltar ao anterior.
+4. Teste home, biblioteca, detalhe e player **no navegador do PC/notebook** — é o único alvo em escopo. Se algo quebrar, remova a linha do Custom CSS para voltar ao anterior.
 
 Se você usa reverse proxy/CSP, o navegador pode bloquear o CDN. Nesse caso, permita `cdn.jsdelivr.net` no `style-src` (ou sirva o CSS localmente). Sem isso, o tema pode não carregar.
 
@@ -43,13 +43,11 @@ O Custom CSS do Jellyfin alcança a **interface web**. Clientes nativos normalme
 
 | Cliente | Recebe o Custom CSS? | Situação |
 |---|---|---|
-| Web em PC/notebook (10.11.11) | Sim | Alvo principal. Auditoria de seletores feita; harness estático montado |
-| Celular — app oficial (Android/iOS) | Não (app nativo não aplica CSS custom) | Fora de escopo |
-| Celular — navegador | Sim | Mesmo caminho do web |
-| Fire TV Stick HD — app/sideload nativo | Não | Fora de escopo |
-| Fire TV — navegador/Silk | Sim, mas sem hover real | Precisa de teste no cliente |
+| Web em PC/notebook (10.11.11) | Sim | **Único alvo em escopo.** Auditoria de seletores feita; harness estático montado |
+| Celular — app oficial | Não (app nativo não aplica CSS custom) | Fora de escopo |
+| Fire TV Stick HD — app oficial | Não | Fora de escopo |
 
-Não conferi ainda se seu celular é app ou navegador, nem se o Fire TV usa app nativo ou Silk. Isso define escopo: se for app nativo, não é o tema que falha — é o cliente que não tem canal de CSS.
+Confirmado com Diego: o celular e o Fire TV Stick HD usam o **app oficial**. O tema não se aplica a esses clientes; um "não mudou nada" lá é limitação do cliente, não defeito do tema. Se um dia quiser a mesma estética no celular ou na TV, o caminho é o navegador (ex.: Silk no Fire TV), não o app.
 
 ## Cores base
 
@@ -98,10 +96,10 @@ Três causas produzem a mesma tela para o usuário e se diagnosticam de formas d
 1. Faça um backup do CSS atual do Jellyfin (ou anote a linha atual).
 2. Copie o arquivo para um ambiente de trabalho/versionamento.
 3. Ajuste primeiro os tokens (`--calm-*`), não seletores soltos.
-4. Faça mudanças pequenas e teste uma por vez: cartões, header, player, detalhes, mobile/TV.
+4. Faça mudanças pequenas e teste uma por vez: cartões, header, player, detalhes — no navegador do PC/notebook (único alvo em escopo).
 5. Evite `!important` generalizado; se precisar, escopo mínimo e motivo documentado.
 6. Não remova foco/controles/acessibilidade para “limpar” a interface.
-7. Teste com bibliotecas grandes, transcode e TV/mobile; `backdrop-filter`/blur é caro.
+7. Teste com bibliotecas grandes e transcode; `backdrop-filter`/blur é caro.
 8. Versione e registre a versão do Jellyfin/cliente testada.
 
 O CSS não modifica arquivos internos do Jellyfin, não adiciona JS e não depende de fontes externas. É uma base para evoluir por CSS (e, se necessário, plugins/temas maduros).
@@ -109,7 +107,7 @@ O CSS não modifica arquivos internos do Jellyfin, não adiciona JS e não depen
 ## Próximos passos
 
 - Um bloco visual por vez: player/controles, continue watching/next up, detalhe e episódios — sempre via tokens, sem `!important` em massa.
-- Envolver efeitos de hover em `@media (hover: hover) and (pointer: fine)` (em TV não há hover) e garantir affordance por `:focus-visible`.
+- Envolver efeitos de hover em `@media (hover: hover) and (pointer: fine)` (defensivo: nem todo navegador tem ponteiro) e garantir affordance por `:focus-visible`.
 - Fixar a versão do CSS em vez de `@main` quando estabilizar.
 - Testar no cliente real (10.11.11) e registrar o resultado; o harness não substitui isso.
 
