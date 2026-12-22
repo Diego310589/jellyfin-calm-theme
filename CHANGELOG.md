@@ -2,6 +2,29 @@
 
 Todas as mudanças relevantes deste projeto. Formato inspirado em Keep a Changelog; versões semânticas.
 
+## [0.2.0] — 2026-12-22
+
+Cobertura ampliada, **paleta inalterada**.
+
+### Adicionado
+- Regras para drawer (`.mainDrawer`, `.mainDrawer-scrollContainer`, `.drawerContent`, `.mainDrawerButton`).
+- Cards: `.cardPadder`, `.cardContent`, `.cardImageContainer`, `.cardText`, `.cardText-first`, `.cardText-secondary`, `.cardFooter`, `.cardOverlayButton`, `.cardOverlayButtonIcon`.
+- Listas/seção/detalhe: `.sectionTitle`, `.headerHomeButton`, `.listItem`, `.itemDetailPage`, `.detailPagePrimaryContent`, `.detailImageContainer`, `.countIndicator`, `.indicatorIcon`.
+- Player: `.nowPlayingPage`.
+- Diálogos/formulários: `.dialog`, `.formDialogHeader`, `.formDialogFooter`, `.infoBanner`, `.inputLabel`, `.fieldDescription`, `.emby-input`, `.emby-textarea`, `.emby-button`, `.button-flat`, `.emby-tab-button`, `.emby-tab-button-active`, `.itemProgressBarForeground`.
+- `tools/check-selectors.mjs` — confere cada classe do CSS na fonte do jellyfin-web e falha se alguma não tiver alvo.
+
+### Corrigido
+- `.skinHeader-withBackground` (hífen) passou a ser auditado; a rodada anterior listava o nome errado `.skinHeaderwithbackground` e o marcava como ausente por engano.
+- Hover de card/lista/drawer isolado em `@media (hover: hover) and (pointer: fine)`, para não "grudar" em toque e TV.
+
+### Verificado
+- `tools/check-selectors.mjs`: 39 classes do CSS, todas com alvo na fonte v10.11.11 (exit 0).
+- CSS: chaves balanceadas (37/37), nenhum valor hexadecimal fora de `:root`, `!important` apenas no bloco `prefers-reduced-motion`.
+
+### Não verificado
+- Aplicação visual no cliente real. O browser deste ambiente não sobe (Chromium sem `libnspr4`), então a conferência é estática.
+
 ## [0.1.0] — 2026-12-20
 
 Baseline consolidado para o cliente web do **Jellyfin 10.11.11**, sem alteração de visual.

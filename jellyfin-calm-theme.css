@@ -1,6 +1,15 @@
-/* Jellyfin Calm Theme — base inicial
+/* Jellyfin Calm Theme
  * Paleta calma, baixa saturação, acento mint/teal.
- * Este arquivo é uma base conservadora: ajuste tokens e teste antes de ampliar.
+ * Cobertura: base, header, drawer, cards, listas, detalhe, player e formulários.
+ *
+ * Seletores verificados contra jellyfin-web v10.11.11.
+ * Para revalidar após atualizar o Jellyfin:
+ *   node tools/check-selectors.mjs --dir /caminho/jellyfin-web-10.11.11
+ *
+ * Convenções:
+ *   - cor só por token (--calm-*); nenhum valor de cor solto fora de :root
+ *   - sem !important novo (única exceção: bloco prefers-reduced-motion)
+ *   - hover apenas em ponteiro real; affordance sempre por :focus-visible
  */
 
 :root {
@@ -50,31 +59,141 @@ body {
   color: var(--calm-text);
 }
 
-/* Cabeçalho mais sólido, sem blur pesado nesta base. */
+/* ---------------------------------------------------------------- Header */
+
 .skinHeader {
   background-color: rgba(15, 21, 27, 0.92);
   border-bottom: 1px solid var(--calm-border);
 }
 
-/* Cartões: superfície discreta e contorno suave. */
+.skinHeader-withBackground {
+  background-color: var(--calm-bg-elevated);
+}
+
+/* ------------------------------------------------------- Drawer / navegação */
+
+.mainDrawer,
+.mainDrawer-scrollContainer,
+.drawerContent {
+  background-color: var(--calm-bg-elevated);
+  color: var(--calm-text);
+}
+
+.mainDrawerButton {
+  color: var(--calm-text-muted);
+}
+
+/* ------------------------------------------------------------------ Cards */
+
 .cardBox,
 .visualCardBox {
   background-color: var(--calm-surface);
   border: 1px solid var(--calm-border);
   border-radius: var(--calm-radius);
-}
-
-.cardBox {
   transition:
     border-color var(--calm-transition),
     transform var(--calm-transition);
 }
 
-.cardBox:hover,
-.visualCardBox:hover {
-  border-color: var(--calm-border-strong);
-  transform: translateY(-2px);
+.cardPadder,
+.cardContent {
+  border-radius: var(--calm-radius-sm);
 }
+
+.cardImageContainer {
+  background-color: var(--calm-surface-soft);
+}
+
+.cardText,
+.cardText-first {
+  color: var(--calm-text);
+}
+
+.cardText-secondary,
+.cardFooter {
+  color: var(--calm-text-muted);
+}
+
+.cardOverlayButton {
+  color: var(--calm-text);
+}
+
+.cardOverlayButtonIcon {
+  color: var(--calm-text-muted);
+}
+
+/* ------------------------------------------- Listas, seções e página de detalhe */
+
+.sectionTitle,
+.headerHomeButton {
+  color: var(--calm-text);
+}
+
+.listItem {
+  border-radius: var(--calm-radius-sm);
+  color: var(--calm-text);
+}
+
+.itemDetailPage,
+.detailPagePrimaryContent {
+  color: var(--calm-text);
+}
+
+.detailImageContainer {
+  border-radius: var(--calm-radius);
+}
+
+.countIndicator,
+.indicatorIcon {
+  color: var(--calm-text-muted);
+}
+
+/* ----------------------------------------------------------------- Player */
+
+.nowPlayingPage {
+  background-color: var(--calm-bg);
+  color: var(--calm-text);
+}
+
+/* ------------------------------------------------- Diálogos e formulários */
+
+.dialog,
+.formDialogHeader,
+.formDialogFooter,
+.infoBanner {
+  background-color: var(--calm-surface);
+  color: var(--calm-text);
+}
+
+.inputLabel,
+.fieldDescription {
+  color: var(--calm-text-muted);
+}
+
+.emby-input,
+.emby-textarea {
+  background-color: var(--calm-surface-soft);
+  color: var(--calm-text);
+}
+
+.emby-button,
+.button-flat {
+  color: var(--calm-text);
+}
+
+.emby-tab-button {
+  color: var(--calm-text-muted);
+}
+
+.emby-tab-button-active {
+  color: var(--calm-accent);
+}
+
+.itemProgressBarForeground {
+  background-color: var(--calm-accent);
+}
+
+/* --------------------------------------------- Acessibilidade e conforto */
 
 /* Foco sempre visível; não remova controles para “limpar” a interface. */
 :focus-visible {
@@ -93,6 +212,24 @@ body {
   scrollbar-width: thin;
 }
 
+/* Hover só onde existe ponteiro real: em TV e toque, hover "gruda" e
+ * engana o usuário. A affordance nesses casos vem de :focus-visible. */
+@media (hover: hover) and (pointer: fine) {
+  .cardBox:hover,
+  .visualCardBox:hover {
+    border-color: var(--calm-border-strong);
+    transform: translateY(-2px);
+  }
+
+  .listItem:hover {
+    background-color: var(--calm-surface-soft);
+  }
+
+  .mainDrawerButton:hover {
+    color: var(--calm-text);
+  }
+}
+
 /* Respeita quem prefere menos animação. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -106,9 +243,8 @@ body {
 }
 
 /* Próximos passos sugeridos:
-   - player e controles de transcode
-   - cartões de continue watching / next up
-   - páginas de detalhe e lista de episódios
-   - mobile/TV e ajustes de densidade
+   - controles de player (OSD) e transcode
+   - continue watching / next up
+   - lista de episódios
    - modo claro, se desejado
 */

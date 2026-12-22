@@ -35,6 +35,9 @@
   .harness-card h3 { margin: 0 0 6px; font-size: 14px; }
   .harness-card p { margin: 0; opacity: .85; }
   .harness-detail { margin-top: 28px; padding: 16px; }
+  .harness-detail .formDialogHeader { font-weight: 600; margin-bottom: 8px; }
+  .harness-detail .emby-input { display: block; margin: 6px 0 12px; padding: 6px 8px; }
+  .harness-detail .fieldDescription { margin: 0 0 10px; }
   .harness-detail h2 { margin: 0 0 8px; font-size: 18px; }
   .harness-list { margin: 0; padding-left: 18px; }
   .harness-list li { margin: 6px 0; }
@@ -48,7 +51,7 @@
 <header class="skinHeader harness-header">
   <div class="harness-bar">
     <strong>harness · scaffold</strong>
-    <span>Classes reais do 10.11.11: <code>.skinHeader</code>, <code>.cardBox</code>, <code>.visualCardBox</code>, <code>.itemDetailPage</code>.</span>
+    <span>Classes reais do 10.11.11: <code>.skinHeader</code>, <code>.cardBox</code>, <code>.visualCardBox</code>, <code>.itemDetailPage</code>, <code>.sectionTitle</code>, <code>.listItem</code>, <code>.dialog</code>.</span>
     <button type="button" id="toggle-theme">sem tema</button>
   </div>
 </header>
@@ -82,11 +85,27 @@
 
   <section class="itemDetailPage harness-detail">
     <h2>Página de detalhe</h2>
-    <p>Só a classe <code>.itemDetailPage</code> é usada aqui. O tema atual não tem regra própria para ela — este bloco existe para você ver que ela <em>existe</em> e não estilhaça o layout.</p>
+    <p>Classes <code>.itemDetailPage</code> e <code>.detailPagePrimaryContent</code>, ambas com regra no tema. O miolo é andaime.</p>
     <ul class="harness-list">
       <li>Lista de episódios (andaime).</li>
       <li>Metadados e ações (andaime).</li>
     </ul>
+  </section>
+
+  <h2 class="sectionTitle">Lista e seções</h2>
+  <ul class="harness-list">
+    <li class="listItem">Episódio 1 — título do episódio</li>
+    <li class="listItem">Episódio 2 — título do episódio</li>
+  </ul>
+
+  <section class="dialog harness-detail">
+    <div class="formDialogHeader">Título do diálogo</div>
+    <p class="fieldDescription">Descrição de apoio (andaime).</p>
+    <label class="inputLabel" for="harness-input">Campo de texto</label>
+    <input class="emby-input" id="harness-input" type="text">
+    <div class="formDialogFooter">
+      <button type="button" class="emby-button button-flat">Cancelar</button>
+    </div>
   </section>
 </main>
 

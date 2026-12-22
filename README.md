@@ -66,12 +66,15 @@ O objetivo é contraste confortável e menos cansaço visual, não um tema “cr
 ## Estado de verificação
 
 - **Auditoria de seletores** em `docs/selectors-10.11.11.md`, gerada por `tools/audit-selectors.mjs` a partir do tarball oficial da tag `v10.11.11` (SHA do tarball: `b0208cb217d4584a8fd238b414ea77ba50e299c40ef16c3bc2c362545a7d0029`; 881 arquivos de `src/` escaneados).
-- **Presentes na fonte:** `.skinHeader` (40 ocorrências / 17 arquivos), `.cardBox` (34 / 11), `.visualCardBox` (35 / 7), `.itemDetailPage` (4 / 2).
-- **Ausentes na fonte:** `.skinHeaderwithbackground`, `.cardBoxpressed`, `.cardHighlighting`, `.card-focusable` (0 ocorrências) — as regras correspondentes não têm alvo na versão auditada.
+- **Presentes na fonte:** `.skinHeader` (40 ocorrências / 17 arquivos), `.visualCardBox` (35 / 7), `.cardBox` (34 / 11), `.listItem` (32 / 13), `.cardPadder` (16), `.dialog` (10 / 10), `.mainDrawer` (8 / 8), `.skinHeader-withBackground` (7 / 7), `.sectionTitle` (6 / 3), `.itemDetailPage` (4 / 2).
+- **Ausentes na fonte:** `.cardBoxpressed`, `.cardHighlighting`, `.card-focusable` (0 ocorrências) — as regras correspondentes não têm alvo na versão auditada.
+- **Correção de auditoria:** a primeira rodada listava `.skinHeaderwithbackground` como ausente; o nome real é `.skinHeader-withBackground` (com hífen) e ele **existe**. O erro era da lista de busca, não do Jellyfin.
+- **Guarda de seletores:** `tools/check-selectors.mjs` extrai as classes do CSS e confere cada uma na fonte; falha (exit 1) se alguma não tiver alvo. Rodar após qualquer mudança de seletor ou de versão do Jellyfin.
 - **Sem variáveis CSS nativas** (`--*`) definidas em `src/styles` ou `src/components` nessa versão; o namespace `--calm-*` não colide com o que o cliente já expõe.
 - **Injeção:** `src/components/CustomCss.tsx` renderiza `<style>` inline; `AppLayout` monta `AppBody` → `Outlet` → `ThemeCss` → `CustomCss`. O CSS customizado vem depois do tema, o que favorece a ordem de cascata (regras iguais vencem pela ordem).
-- **Harness:** `preview/harness.html` é scaffold estático, **não é** o Jellyfin. Verificação estática feita: o link resolve para `jellyfin-calm-theme.css` (2492 caracteres), as regras `.cardBox`/`.skinHeader` existem no CSS e as chaves estão balanceadas. Aplicação visual no navegador **não foi conferida** — o browser de teste não subiu neste ambiente (Chromium sem `libnspr4`).
+- **Harness:** `preview/harness.html` é scaffold estático, **não é** o Jellyfin. Verificação estática feita: o link resolve para `jellyfin-calm-theme.css` (5280 bytes), as regras `.cardBox`/`.skinHeader` existem no CSS e as chaves estão balanceadas (37/37). Aplicação visual no navegador **não foi conferida** — o browser de teste não subiu neste ambiente (Chromium sem `libnspr4`).
 - **CDN:** link jsDelivr responde HTTP 200 com sha256 idêntico ao arquivo local (verificado antes desta rodada).
+- **Cobertura ampliada (rodada 2):** header, drawer, cards (container, imagem, texto, overlay), listas, seção, detalhe, player, diálogo e formulários — 39 classes, todas com alvo confirmado na fonte. Paleta inalterada; nenhum valor de cor solto fora de `:root`; `!important` apenas no bloco `prefers-reduced-motion`; hover isolado em `@media (hover: hover) and (pointer: fine)`.
 
 ## Diagnóstico: “não aplicou”
 
@@ -87,6 +90,7 @@ Três causas produzem a mesma tela para o usuário e se diagnosticam de formas d
 - `README.md` — instalação, cores, uso e próximos passos.
 - `docs/selectors-10.11.11.md` — auditoria de seletores da 10.11.11 (com proveniência).
 - `tools/audit-selectors.mjs` — regenera a auditoria a partir de um checkout local do jellyfin-web.
+- `tools/check-selectors.mjs` — confere cada classe do CSS na fonte e falha se alguma não tiver alvo.
 - `preview/harness.html` — scaffold estático para ver cascata e foco (proxy, não réplica).
 - `CHANGELOG.md` — registro de mudanças.
 - `LICENSE` — MIT.

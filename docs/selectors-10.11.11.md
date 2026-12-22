@@ -16,13 +16,17 @@
 | Seletor | Ocorrências | Arquivos | Veredito |
 |---|---:|---|---|
 | `.skinHeader` | 40 | 17 | ativo (header) |
-| `.skinHeaderwithbackground` | 0 | 0 | não encontrado em src/ |
+| `.skinHeader-withBackground` | 7 | 7 | presente |
 | `.cardBox` | 34 | 11 | ativo (cartão base) |
 | `.cardBoxpressed` | 0 | 0 | não encontrado em src/ |
 | `.cardHighlighting` | 0 | 0 | não encontrado em src/ |
 | `.card-focusable` | 0 | 0 | não encontrado em src/ |
 | `.visualCardBox` | 35 | 7 | ativo (cartão visual/backdrop) |
 | `.itemDetailPage` | 4 | 2 | presente — escopo a confirmar |
+| `.mainDrawer` | 8 | 8 | presente |
+| `.sectionTitle` | 6 | 3 | presente |
+| `.listItem` | 32 | 13 | presente |
+| `.dialog` | 10 | 10 | presente |
 
 ## Variantes ausentes (importante)
 
@@ -33,7 +37,6 @@ Se a variante não aparece na fonte, a regra correspondente do tema **não tem a
 | `.cardBoxpressed` | 0 | sem alvo na fonte |
 | `.cardHighlighting` | 0 | sem alvo na fonte |
 | `.card-focusable` | 0 | sem alvo na fonte |
-| `.skinHeaderwithbackground` | 0 | sem alvo na fonte |
 
 ## CSS variáveis nativas
 

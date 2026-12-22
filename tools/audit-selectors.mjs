@@ -25,13 +25,17 @@ const out = get('--out', '');
 
 const SELECTORS = [
   '.skinHeader',
-  '.skinHeaderwithbackground',
+  '.skinHeader-withBackground',
   '.cardBox',
   '.cardBoxpressed',
   '.cardHighlighting',
   '.card-focusable',
   '.visualCardBox',
   '.itemDetailPage',
+  '.mainDrawer',
+  '.sectionTitle',
+  '.listItem',
+  '.dialog',
 ];
 
 const INJECTION_MARKERS = ['CustomCss', 'LabelCustomCss', 'LabelLocalCustomCss', 'Branding'];
@@ -129,7 +133,7 @@ lines.push('Se a variante não aparece na fonte, a regra correspondente do tema 
 lines.push('');
 lines.push('| Variante | Ocorrências | Leitura |');
 lines.push('|---|---:|---|');
-for (const sel of ['.cardBoxpressed', '.cardHighlighting', '.card-focusable', '.skinHeaderwithbackground']) {
+for (const sel of ['.cardBoxpressed', '.cardHighlighting', '.card-focusable']) {
   const h = hits.get(sel);
   lines.push(`| \`${sel}\` | ${h.occurrences} | sem alvo na fonte |`);
 }
