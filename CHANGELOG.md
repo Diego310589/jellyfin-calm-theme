@@ -2,6 +2,18 @@
 
 Todas as mudanças relevantes deste projeto. Formato inspirado em Keep a Changelog; versões semânticas.
 
+## [0.2.1] — 2026-12-30
+
+Correção de volume: removido o reestilizador de `.nowPlayingPage` (fundo/color) que podia invisibilizar ou impedir o controle de volume/OSD da página de reprodução. A página volta ao CSS nativo do Jellyfin; as demais regras e a paleta permanecem.
+
+### Corrigido
+- `.nowPlayingPage` — regra removida para preservar o controle de volume/OSD; a página usa o CSS nativo.
+
+### Verificado
+- `tools/check-selectors.mjs`: todos os seletores restantes têm alvo na fonte v10.11.11 (exit 0).
+- CSS: 5349 bytes, 36 chaves balanceadas (36/36), `!important` apenas no bloco `prefers-reduced-motion`.
+- `preview/harness.html` aponta para o CSS atualizado.
+
 ## [0.2.0] — 2026-12-22
 
 Cobertura ampliada, **paleta inalterada**.
