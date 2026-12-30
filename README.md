@@ -24,10 +24,10 @@ O jsDelivr serve o CSS porque o repositório é público. Se você preferir um r
 https://purge.jsdelivr.net/gh/Diego310589/jellyfin-calm-theme@main/jellyfin-calm-theme.css
 ```
 
-Para estabilidade, prefira pinar por tag. As tags `v0.1.0` e `v0.2.0` já estão publicadas no remoto e o jsDelivr serve o caminho pinado:
+Para estabilidade, prefira pinar por tag. As tags `v0.1.0`, `v0.2.0` e `v0.2.1` já estão publicadas no remoto e o jsDelivr serve o caminho pinado:
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/Diego310589/jellyfin-calm-theme@v0.2.0/jellyfin-calm-theme.css");
+@import url("https://cdn.jsdelivr.net/gh/Diego310589/jellyfin-calm-theme@v0.2.1/jellyfin-calm-theme.css");
 ```
 
 `@main` continua útil para acompanhar mudanças, mas uma tag não muda sozinha — para um servidor que você quer previsível, use a tag.
