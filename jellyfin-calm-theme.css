@@ -148,9 +148,12 @@ body {
   color: var(--calm-text-muted);
 }
 
-/* Player: a página .nowPlayingPage foi deixada com o CSS nativo do Jellyfin.
-   A regra anterior (fundo/color) podia invisibilizar ou impedir o controle de
-   volume/OSD; não reestilizar essa página. As demais regras seguem. */
+/* ----------------------------------------------------------------- Player */
+
+.nowPlayingPage {
+  background-color: var(--calm-bg);
+  color: var(--calm-text);
+}
 
 /* ------------------------------------------------- Diálogos e formulários */
 
