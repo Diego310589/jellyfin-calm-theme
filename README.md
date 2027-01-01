@@ -113,23 +113,29 @@ O arquivo `jellyfin-background-trailer.js` adiciona trailers do YouTube em backg
 
 ### Instalação
 
-1. Copie `jellyfin-background-trailer.js` para a pasta web do Jellyfin:
-   ```bash
-   # Docker
-   docker cp jellyfin-background-trailer.js jellyfin:/jellyfin-web/
-   
-   # Bare-metal
-   cp jellyfin-background-trailer.js /usr/share/jellyfin/web/
-   ```
+Método recomendado: **File Transformation**, sem editar arquivos do servidor.
+Editar o `index.html` na mão funciona, mas a atualização do Jellyfin sobrescreve
+o arquivo e o script some; a transformação é reaplicada em memória a cada carga.
 
-2. Adicione a tag `<script>` no `index.html` do Jellyfin, antes de `</body>`:
-   ```html
-   <script src="/jellyfin-background-trailer.js"></script>
-   ```
-   
-   Ou use o File Transformation para injetar automaticamente.
+1. No Jellyfin, abra **Dashboard → Plugins → File Transformation**.
+2. Adicione uma transformação manual:
+   - **Filename Pattern:** `index.html`
+   - **Search String:** `</body>`
+   - **Replacement String:**
+     ```html
+     <script src="https://cdn.jsdelivr.net/gh/Diego310589/jellyfin-calm-theme@main/jellyfin-background-trailer.js"></script></body>
+     ```
+   Para previsibilidade, pine um commit ou tag no lugar de `@main`
+   (ex.: `@b80cbef`); `@main` acompanha o repositório, com cache do jsDelivr.
+3. Salve e recarregue a página do Jellyfin com hard refresh (Ctrl+F5).
+   Não precisa reiniciar o servidor.
+4. Abra a página de detalhes de um filme ou série com trailer do YouTube
+   nos metadados e aguarde o `startDelay` (2,5 s por padrão).
 
-3. Reinicie o Jellyfin.
+Alternativa manual (não recomendada): copiar o arquivo para a pasta web
+(`/usr/share/jellyfin/web/` em bare-metal, `/jellyfin-web/` no Docker oficial),
+adicionar `<script src="/jellyfin-background-trailer.js"></script>` antes de
+`</body>` no `index.html` e reiniciar o Jellyfin. Repetir após cada atualização.
 
 ### Configuração
 
@@ -149,8 +155,8 @@ var CONFIG = {
 
 ### Como funciona
 
-- Detecta páginas de detalhe via hash (`#!/details?id=...`).
-- Busca o trailer YouTube via API do Jellyfin (`/Users/{userId}/Items/{itemId}?fields=RemoteTrailers`).
+- Detecta páginas de detalhe via hash (`#/details?id=...`).
+- Busca o trailer YouTube via API do Jellyfin (`/Users/{userId}/Items/{itemId}?Fields=RemoteTrailers,Type`), autenticando pelo `window.ApiClient` do cliente web (fallback: `jellyfin_credentials` no `localStorage`).
 - Renderiza o vídeo como background (position: fixed, z-index: 0).
 - Mudo por padrão; botão 🔇/🔊 no canto inferior direito para ativar som.
 - Fade-in após `startDelay` milissegundos.
@@ -162,7 +168,8 @@ var CONFIG = {
 | Problema | Causa | Solução |
 |----------|-------|---------|
 | Trailer não aparece | Item sem `RemoteTrailer` do YouTube | Verifique os metadados do item |
-| Trailer não aparece | Script não injetado | Confirme que o `<script>` está no `index.html` |
+| Trailer não aparece | Script não injetado | Confirme a transformação no File Transformation e recarregue com Ctrl+F5 |
+| Trailer não aparece | Console mostra `UserId nao encontrado` | Sessão não autenticada no cliente web; faça login e recarregue |
 | Erro no console | YouTube API bloqueada | Verifique CSP/reverse proxy |
 | Som não funciona | Autoplay bloqueado | Clique na página antes de usar o botão de som |
 

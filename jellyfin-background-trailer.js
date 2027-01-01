@@ -53,50 +53,98 @@
     ytApiReady: false,
     ytApiLoading: false,
     observer: null,
-    lastHash: ''
+    lastHash: '',
+    renderGeneration: 0
   };
 
   // ============================================================
   // UTILITARIOS
   // ============================================================
 
+  function getApiClient() {
+    return window.ApiClient || null;
+  }
+
   function getBaseUrl() {
+    var apiClient = getApiClient();
+    try {
+      if (apiClient && typeof apiClient.serverAddress === 'function') {
+        var address = apiClient.serverAddress();
+        if (address) return String(address).replace(/\/+$/, '');
+      }
+    } catch (e) { /* ignore */ }
     return window.location.origin;
   }
 
   function getApiUrl(path) {
+    var apiClient = getApiClient();
+    try {
+      if (apiClient && typeof apiClient.getUrl === 'function') {
+        return apiClient.getUrl(path.replace(/^\//, ''));
+      }
+    } catch (e) { /* ignore */ }
     return getBaseUrl() + path;
   }
 
-  function getAuthToken() {
-    var keys = ['Jellyfin', 'Emby', 'accessToken', 'token'];
-    for (var i = 0; i < keys.length; i++) {
-      try {
-        var stored = localStorage.getItem(keys[i]);
-        if (stored) {
-          var parsed = JSON.parse(stored);
-          if (parsed.AccessToken) return parsed.AccessToken;
+  // Jellyfin Web 10.11 guarda as credenciais em
+  // localStorage['jellyfin_credentials'] = { Servers: [{ UserId, AccessToken, ... }] }.
+  // O caminho principal, porem, e o window.ApiClient exposto pelo proprio cliente web.
+  function getStoredServer() {
+    try {
+      var stored = localStorage.getItem('jellyfin_credentials');
+      if (!stored) return null;
+      var parsed = JSON.parse(stored);
+      var servers = (parsed && parsed.Servers) || [];
+      var origin = window.location.origin;
+      var fallback = null;
+      for (var i = 0; i < servers.length; i++) {
+        var server = servers[i];
+        if (!server || !server.AccessToken || !server.UserId) continue;
+        if (!fallback) fallback = server;
+        var addresses = [server.ManualAddress, server.LocalAddress, server.RemoteAddress];
+        for (var j = 0; j < addresses.length; j++) {
+          if (addresses[j] && String(addresses[j]).replace(/\/+$/, '') === origin) {
+            return server;
+          }
         }
-      } catch (e) { /* ignore */ }
+      }
+      return fallback;
+    } catch (e) {
+      return null;
     }
-    return null;
+  }
+
+  function getAuthToken() {
+    var apiClient = getApiClient();
+    try {
+      if (apiClient && typeof apiClient.accessToken === 'function') {
+        var token = apiClient.accessToken();
+        if (token) return token;
+      }
+      if (apiClient && apiClient._serverInfo && apiClient._serverInfo.AccessToken) {
+        return apiClient._serverInfo.AccessToken;
+      }
+    } catch (e) { /* ignore */ }
+    var server = getStoredServer();
+    return server ? server.AccessToken : null;
   }
 
   function getUserId() {
+    var apiClient = getApiClient();
     try {
-      var stored = localStorage.getItem('Jellyfin');
-      if (stored) {
-        var parsed = JSON.parse(stored);
-        if (parsed.UserId) return parsed.UserId;
+      if (apiClient && typeof apiClient.getCurrentUserId === 'function') {
+        var userId = apiClient.getCurrentUserId();
+        if (userId) return userId;
       }
     } catch (e) { /* ignore */ }
-    return null;
+    var server = getStoredServer();
+    return server ? server.UserId : null;
   }
 
   function getHeaders() {
     var token = getAuthToken();
     var headers = { 'Content-Type': 'application/json' };
-    if (token) headers['X-Emby-Token'] = token;
+    if (token) headers.Authorization = 'MediaBrowser Token="' + token + '"';
     return headers;
   }
 
@@ -122,38 +170,71 @@
   // YOUTUBE IFRAME API
   // ============================================================
 
+  function youtubeApiAvailable() {
+    return !!(window.YT && window.YT.Player);
+  }
+
   function loadYouTubeAPI() {
     return new Promise(function (resolve, reject) {
-      if (state.ytApiReady) {
+      // Outro plugin (ex.: Media Bar Enhanced) pode ja ter carregado a API.
+      // Nesse caso onYouTubeIframeAPIReady nao dispara de novo.
+      if (state.ytApiReady || youtubeApiAvailable()) {
+        state.ytApiReady = true;
+        state.ytApiLoading = false;
         resolve();
         return;
       }
-      if (state.ytApiLoading) {
-        var check = setInterval(function () {
-          if (state.ytApiReady) {
-            clearInterval(check);
-            resolve();
-          }
-        }, 100);
-        setTimeout(function () { clearInterval(check); reject(new Error('Timeout')); }, 10000);
-        return;
+
+      var settled = false;
+      function done() {
+        if (settled) return;
+        settled = true;
+        state.ytApiReady = true;
+        state.ytApiLoading = false;
+        resolve();
+      }
+      function fail(error) {
+        if (settled) return;
+        settled = true;
+        state.ytApiLoading = false;
+        reject(error);
       }
 
+      // Espera ativa: cobre API carregada por outro plugin e o callback global.
+      var check = setInterval(function () {
+        if (youtubeApiAvailable()) {
+          clearInterval(check);
+          clearTimeout(timeout);
+          done();
+        }
+      }, 100);
+      var timeout = setTimeout(function () {
+        clearInterval(check);
+        fail(new Error('Timeout ao carregar YouTube API'));
+      }, 10000);
+
+      if (state.ytApiLoading) return;
       state.ytApiLoading = true;
+
+      var origReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (origReady) {
+          try { origReady(); } catch (e) { /* ignore */ }
+        }
+        clearInterval(check);
+        clearTimeout(timeout);
+        done();
+      };
+
+      var existing = document.querySelector('script[src*="youtube.com/iframe_api"]');
+      if (existing) return;
+
       var tag = document.createElement('script');
       tag.src = 'https://www.youtube.com/iframe_api';
-      tag.onload = function () {
-        var origReady = window.onYouTubeIframeAPIReady;
-        window.onYouTubeIframeAPIReady = function () {
-          state.ytApiReady = true;
-          state.ytApiLoading = false;
-          if (origReady) origReady();
-          resolve();
-        };
-      };
       tag.onerror = function () {
-        state.ytApiLoading = false;
-        reject(new Error('Falha ao carregar YouTube API'));
+        clearInterval(check);
+        clearTimeout(timeout);
+        fail(new Error('Falha ao carregar YouTube API'));
       };
       document.head.appendChild(tag);
     });
@@ -299,7 +380,7 @@
       return Promise.resolve(null);
     }
 
-    var url = getApiUrl('/Users/' + userId + '/Items/' + itemId + '?fields=RemoteTrailers,Type');
+    var url = getApiUrl('/Users/' + userId + '/Items/' + itemId + '?Fields=RemoteTrailers,Type');
 
     return fetch(url, { headers: getHeaders() })
       .then(function (response) {
@@ -343,9 +424,11 @@
   // ============================================================
 
   function renderTrailer(youtubeId) {
-    clearTrailer();
+    var generation = ++state.renderGeneration;
+    clearTrailer(true);
 
     loadYouTubeAPI().then(function () {
+      if (generation !== state.renderGeneration) return;
       var container = createVideoContainer();
       document.body.appendChild(container);
       state.videoContainer = container;
@@ -433,7 +516,8 @@
   // LIMPEZA
   // ============================================================
 
-  function clearTrailer() {
+  function clearTrailer(keepCurrentItem) {
+    if (!keepCurrentItem) state.renderGeneration++;
     if (state.player && state.player.destroy) {
       try { state.player.destroy(); } catch (e) { /* ignore */ }
     }
@@ -450,8 +534,10 @@
     state.player = null;
     state.soundButton = null;
     state.isMuted = true;
-    state.currentItemId = null;
-    state.currentMediaType = null;
+    if (!keepCurrentItem) {
+      state.currentItemId = null;
+      state.currentMediaType = null;
+    }
   }
 
   // ============================================================
