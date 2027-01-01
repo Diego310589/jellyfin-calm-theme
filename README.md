@@ -93,6 +93,7 @@ Três causas produzem a mesma tela para o usuário e se diagnosticam de formas d
 ## Estrutura
 
 - `jellyfin-calm-theme.css` — base CSS, tokens e primeiros ajustes.
+- `jellyfin-background-trailer.js` — trailer do YouTube em background nas páginas de detalhes (opcional, requer File Transformation ou JS Injector).
 - `README.md` — instalação, cores, uso e próximos passos.
 - `docs/selectors-10.11.11.md` — auditoria de seletores da 10.11.11 (com proveniência).
 - `tools/audit-selectors.mjs` — regenera a auditoria a partir de um checkout local do jellyfin-web.
@@ -100,6 +101,70 @@ Três causas produzem a mesma tela para o usuário e se diagnosticam de formas d
 - `preview/harness.html` — scaffold estático para ver cascata e foco (proxy, não réplica).
 - `CHANGELOG.md` — registro de mudanças.
 - `LICENSE` — MIT.
+
+## Background Trailer (opcional)
+
+O arquivo `jellyfin-background-trailer.js` adiciona trailers do YouTube em background nas páginas de detalhes de **Filmes** e **Séries**. O vídeo toca mudo por padrão, com botão para ativar o som.
+
+### Pré-requisitos
+
+- **File Transformation** ou **JS Injector** instalado no Jellyfin (para injetar o script no `index.html`).
+- Itens com trailer do YouTube linkado nos metadados (`RemoteTrailers`).
+
+### Instalação
+
+1. Copie `jellyfin-background-trailer.js` para a pasta web do Jellyfin:
+   ```bash
+   # Docker
+   docker cp jellyfin-background-trailer.js jellyfin:/jellyfin-web/
+   
+   # Bare-metal
+   cp jellyfin-background-trailer.js /usr/share/jellyfin/web/
+   ```
+
+2. Adicione a tag `<script>` no `index.html` do Jellyfin, antes de `</body>`:
+   ```html
+   <script src="/jellyfin-background-trailer.js"></script>
+   ```
+   
+   Ou use o File Transformation para injetar automaticamente.
+
+3. Reinicie o Jellyfin.
+
+### Configuração
+
+Edite as variáveis no topo do script:
+
+```javascript
+var CONFIG = {
+  mediaTypes: ['Movie', 'Series'],    // Tipos que terão trailer
+  startDelay: 2500,                    // Delay antes de iniciar (ms)
+  backdropOpacity: 0.6,                // Opacidade (0.0 a 1.0)
+  fadeIn: true,                        // Fade-in ativado
+  fadeDuration: 1200,                  // Duração do fade (ms)
+  soundButtonPosition: 'bottom-right', // Posição do botão de som
+  respectReducedMotion: true           // Acessibilidade
+};
+```
+
+### Como funciona
+
+- Detecta páginas de detalhe via hash (`#!/details?id=...`).
+- Busca o trailer YouTube via API do Jellyfin (`/Users/{userId}/Items/{itemId}?fields=RemoteTrailers`).
+- Renderiza o vídeo como background (position: fixed, z-index: 0).
+- Mudo por padrão; botão 🔇/🔊 no canto inferior direito para ativar som.
+- Fade-in após `startDelay` milissegundos.
+- Loop: reinicia quando o trailer termina.
+- Limpeza automática ao sair da página de detalhe.
+
+### Troubleshooting
+
+| Problema | Causa | Solução |
+|----------|-------|---------|
+| Trailer não aparece | Item sem `RemoteTrailer` do YouTube | Verifique os metadados do item |
+| Trailer não aparece | Script não injetado | Confirme que o `<script>` está no `index.html` |
+| Erro no console | YouTube API bloqueada | Verifique CSP/reverse proxy |
+| Som não funciona | Autoplay bloqueado | Clique na página antes de usar o botão de som |
 
 ## Como personalizar
 
