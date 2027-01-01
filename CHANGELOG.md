@@ -2,6 +2,21 @@
 
 Todas as mudanças relevantes deste projeto. Formato inspirado em Keep a Changelog; versões semânticas.
 
+## [Não lançado]
+
+### Adicionado
+- `jellyfin-background-trailer.js` — trailer do YouTube em background nas páginas de detalhes de filmes e séries, mudo com botão de som, instalado via File Transformation (injeção no `index.html`, sem editar arquivos do servidor).
+- `tests/background-trailer.test.mjs` — testes do script com `node --test`.
+
+### Corrigido
+- Autenticação do script: usa `window.ApiClient` do cliente web (fallback `jellyfin_credentials`), em vez de chaves de `localStorage` que o Jellyfin 10.11 não usa.
+- Reuso da YouTube IFrame API quando outro plugin já a carregou.
+- `prefers-reduced-motion: reduce` agora impede o trailer de carregar/tocar (antes só desligava o fade).
+- Trailer pausa com a aba oculta e retoma ao voltar; navegação detectada só por `hashchange`, sem `MutationObserver` no `body` inteiro.
+- Player pelo domínio `youtube-nocookie.com`; botão de som com `z-index` moderado.
+- Ferramentas de auditoria: sem `--dir`, avisam e saem (antes auditavam a pasta atual); `check-selectors` reconhece classe em `className="..."` além de definição `.classe`.
+- Documentação: matriz de clientes corrigida — o app Android oficial carrega a interface web e recebe tema/script (verificado em 2027-01-01, após limpar o cache do app); a Fire TV, app nativo, não recebe.
+
 ## [0.2.0] — 2026-12-22
 
 Cobertura ampliada, **paleta inalterada**.
@@ -45,7 +60,7 @@ Baseline consolidado para o cliente web do **Jellyfin 10.11.11**, sem alteraçã
 - Harness: verificação **estática** (não visual) — o link `../jellyfin-calm-theme.css` resolve para o arquivo local (2492 bytes), o CSS tem regras `.cardBox`/`.skinHeader` e as chaves estão balanceadas. O browser de teste não subiu neste ambiente (Chromium sem `libnspr4`), então aplicação visual no harness **não foi conferida**.
 
 ### Escopo de clientes
-Confirmado com Diego: celular e Fire TV Stick HD usam o **app oficial**, que não recebe Custom CSS. O único alvo em escopo é a interface web (PC/notebook). Se um dia for necessário o mesmo visual nesses clientes, o caminho é o navegador (ex.: Silk no Fire TV), não o app.
+Confirmado com Diego: celular e Fire TV Stick HD usam o **app oficial**. Na época registrou-se que nenhum dos dois receberia Custom CSS — isso se mostrou errado para o celular: o app Android carrega a interface web e recebe tema/script (verificado em 2027-01-01). A Fire TV, app nativo, continua fora.
 
 ### Não verificado
 - Comportamento real no cliente 10.11.11 no navegador (PC/notebook) — pendente.

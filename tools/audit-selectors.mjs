@@ -18,7 +18,8 @@ const get = (flag, fallback) => {
   const i = args.indexOf(flag);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const dir = resolve(get('--dir', ''));
+const dirArg = get('--dir', '');
+const dir = dirArg ? resolve(dirArg) : '';
 const tag = get('--tag', '');
 const sha = get('--sha', '');
 const out = get('--out', '');

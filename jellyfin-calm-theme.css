@@ -17,6 +17,7 @@
 
   /* Fundos */
   --calm-bg: #0f151b;
+  --calm-bg-translucent: rgba(15, 21, 27, 0.92);
   --calm-bg-elevated: #141c24;
   --calm-surface: #18222b;
   --calm-surface-soft: #1d2832;
@@ -62,7 +63,7 @@ body {
 /* ---------------------------------------------------------------- Header */
 
 .skinHeader {
-  background-color: rgba(15, 21, 27, 0.92);
+  background-color: var(--calm-bg-translucent);
   border-bottom: 1px solid var(--calm-border);
 }
 

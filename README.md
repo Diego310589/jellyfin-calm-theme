@@ -2,7 +2,7 @@
 
 Tema CSS para Jellyfin, com base calma, baixa saturação e foco em conforto visual. O projeto começa conservador: tokens de cor/design, ajustes leves de fundo, cartões, cabeçalho, foco e acessibilidade — para a gente aperfeiçoar com o tempo.
 
-> Status: baseline consolidado para **Jellyfin 10.11.11 (web)**. Ainda é base, não tema completo: só cabeçalho e cartões têm regra própria. Não está validado em todas as versões/clientes do Jellyfin. Teste primeiro em um perfil e mantenha uma forma de remover o CSS rapidamente.
+> Status: tema para **Jellyfin 10.11.11 (interface web)**, com cobertura de header, drawer, cards, listas, detalhe, player, diálogos e formulários, mais script opcional de trailer de fundo. Não está validado em todas as versões/clientes do Jellyfin. Teste primeiro em um perfil e mantenha uma forma de remover o CSS rapidamente.
 
 ## Link de importação
 
@@ -39,7 +39,7 @@ Para estabilidade, prefira pinar por tag. As tags `v0.1.0` e `v0.2.0` já estão
    - **Só o seu perfil:** há também um campo Custom CSS por usuário (`useUserSettings`). O "Custom CSS local por cliente" (`LabelLocalCustomCss`) aparece apenas no app **experimental**, não na interface estável.
 2. Cole a linha `@import` e salve.
 3. Recarregue com hard refresh (Ctrl/Cmd + Shift + R) ou reinicie o cliente/app, conforme o caso.
-4. Teste home, biblioteca, detalhe e player **no navegador do PC/notebook** — é o único alvo em escopo. Se algo quebrar, remova a linha do Custom CSS para voltar ao anterior.
+4. Teste home, biblioteca, detalhe e player no navegador do PC/notebook e, se usar, no app Android oficial. Se algo quebrar, remova a linha do Custom CSS para voltar ao anterior.
 
 Se você usa reverse proxy/CSP, o navegador pode bloquear o CDN. Nesse caso, permita `cdn.jsdelivr.net` no `style-src` (ou sirva o CSS localmente). Sem isso, o tema pode não carregar.
 
@@ -49,11 +49,11 @@ O Custom CSS do Jellyfin alcança a **interface web**. Clientes nativos normalme
 
 | Cliente | Recebe o Custom CSS? | Situação |
 |---|---|---|
-| Web em PC/notebook (10.11.11) | Sim | **Único alvo em escopo.** Auditoria de seletores feita; harness estático montado |
-| Celular — app oficial | Não (app nativo não aplica CSS custom) | Fora de escopo |
-| Fire TV Stick HD — app oficial | Não | Fora de escopo |
+| Web em PC/notebook (10.11.11) | Sim | Auditoria de seletores feita; harness estático montado |
+| Celular Android — app oficial | Sim | O app carrega a interface web do servidor (WebView); Custom CSS e script injetado acompanham. Verificado em 2027-01-01: foi preciso limpar o cache do app para o `index.html` novo ser carregado |
+| Fire TV Stick HD — app oficial | Não | App nativo (Android TV): não carrega a interface web, nem CSS customizado, nem script injetado |
 
-Confirmado com Diego: o celular e o Fire TV Stick HD usam o **app oficial**. O tema não se aplica a esses clientes; um "não mudou nada" lá é limitação do cliente, não defeito do tema. Se um dia quiser a mesma estética no celular ou na TV, o caminho é o navegador (ex.: Silk no Fire TV), não o app.
+A regra prática: cliente que carrega a interface web do servidor recebe tema e script; cliente nativo, não. Um "não mudou nada" na Fire TV é limitação do cliente, não defeito do tema.
 
 ## Cores base
 
@@ -99,6 +99,7 @@ Três causas produzem a mesma tela para o usuário e se diagnosticam de formas d
 - `tools/audit-selectors.mjs` — regenera a auditoria a partir de um checkout local do jellyfin-web.
 - `tools/check-selectors.mjs` — confere cada classe do CSS na fonte e falha se alguma não tiver alvo.
 - `preview/harness.html` — scaffold estático para ver cascata e foco (proxy, não réplica).
+- `tests/background-trailer.test.mjs` — testes do script de trailer (autenticação, reduced-motion, pausa em aba oculta) com `node --test`.
 - `CHANGELOG.md` — registro de mudanças.
 - `LICENSE` — MIT.
 
@@ -123,14 +124,23 @@ o arquivo e o script some; a transformação é reaplicada em memória a cada ca
    - **Search String:** `</body>`
    - **Replacement String:**
      ```html
-     <script src="https://cdn.jsdelivr.net/gh/Diego310589/jellyfin-calm-theme@main/jellyfin-background-trailer.js"></script></body>
+     <script src="https://cdn.jsdelivr.net/gh/Diego310589/jellyfin-calm-theme@<commit-ou-tag>/jellyfin-background-trailer.js"></script></body>
      ```
-   Para previsibilidade, pine um commit ou tag no lugar de `@main`
-   (ex.: `@b80cbef`); `@main` acompanha o repositório, com cache do jsDelivr.
+   Substitua `<commit-ou-tag>` por um commit ou tag publicado
+   (ex.: `@85952b8`). Pinar evita surpresa: `@main` acompanha o
+   repositório, com cache do jsDelivr, e muda sem você pedir.
 3. Salve e recarregue a página do Jellyfin com hard refresh (Ctrl+F5).
    Não precisa reiniciar o servidor.
 4. Abra a página de detalhes de um filme ou série com trailer do YouTube
    nos metadados e aguarde o `startDelay` (2,5 s por padrão).
+
+### Desinstalação
+
+Remova a transformação manual no **Dashboard → Plugins → File
+Transformation** e salve. Recarregue a página (Ctrl+F5); no app Android,
+limpe o cache do app. O trailer de fundo some sem tocar nos arquivos do
+servidor. Para remover também o tema, apague a linha `@import` do Custom
+CSS (Branding ou perfil).
 
 Alternativa manual (não recomendada): copiar o arquivo para a pasta web
 (`/usr/share/jellyfin/web/` em bare-metal, `/jellyfin-web/` no Docker oficial),
@@ -162,6 +172,10 @@ var CONFIG = {
 - Fade-in após `startDelay` milissegundos.
 - Loop: reinicia quando o trailer termina.
 - Limpeza automática ao sair da página de detalhe.
+- Com `prefers-reduced-motion: reduce`, o trailer não é carregado nem toca.
+- Pausa quando a aba fica oculta e retoma ao voltar.
+- Player pelo domínio `youtube-nocookie.com`.
+- Vale para todos os perfis: a injeção é no servidor e cada sessão usa o próprio token, respeitando as permissões do perfil.
 
 ### Troubleshooting
 
@@ -178,7 +192,7 @@ var CONFIG = {
 1. Faça um backup do CSS atual do Jellyfin (ou anote a linha atual).
 2. Copie o arquivo para um ambiente de trabalho/versionamento.
 3. Ajuste primeiro os tokens (`--calm-*`), não seletores soltos.
-4. Faça mudanças pequenas e teste uma por vez: cartões, header, player, detalhes — no navegador do PC/notebook (único alvo em escopo).
+4. Faça mudanças pequenas e teste uma por vez: cartões, header, player, detalhes — no navegador do PC/notebook e no app Android, se usar.
 5. Evite `!important` generalizado; se precisar, escopo mínimo e motivo documentado.
 6. Não remova foco/controles/acessibilidade para “limpar” a interface.
 7. Teste com bibliotecas grandes e transcode; `backdrop-filter`/blur é caro.

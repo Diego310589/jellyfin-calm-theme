@@ -19,7 +19,8 @@ const get = (flag, fallback) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 
-const dir = resolve(get('--dir', ''));
+const dirArg = get('--dir', '');
+const dir = dirArg ? resolve(dirArg) : '';
 const cssPath = resolve(get('--css', 'jellyfin-calm-theme.css'));
 
 if (!dir || !existsSync(dir)) {
@@ -73,10 +74,12 @@ for (const f of files) corpus.set(f, readFileSync(f, 'utf8'));
 const rows = [];
 let missing = 0;
 for (const cls of [...classes].sort()) {
-  const re = new RegExp(`\\.${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-zA-Z0-9_-])`);
+  const esc = cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Aceita definicao em SCSS (.cardBox) e uso em TSX (className="cardBox").
+  const re = new RegExp(`(?:\\.|["'\\s])${esc}(?![a-zA-Z0-9_-])`, 'g');
   let count = 0;
   for (const text of corpus.values()) {
-    const m = text.match(new RegExp(`\\.${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-zA-Z0-9_-])`, 'g'));
+    const m = text.match(re);
     if (m) count += m.length;
   }
   const ok = count > 0;
@@ -89,7 +92,7 @@ console.log(`Fonte: ${dir} (${files.length} arquivos)`);
 console.log(`Seletores de classe no tema: ${rows.length}`);
 console.log('');
 for (const r of rows) {
-  console.log(`${r.ok ? 'OK  ' : 'FUHA'} .${r.cls} — ${r.count} ocorrência(s)`);
+  console.log(`${r.ok ? 'OK  ' : 'FALHA'} .${r.cls} — ${r.count} ocorrência(s)`);
 }
 console.log('');
 if (missing) {

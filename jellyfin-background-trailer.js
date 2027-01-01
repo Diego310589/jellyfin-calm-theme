@@ -52,7 +52,7 @@
     isMuted: true,
     ytApiReady: false,
     ytApiLoading: false,
-    observer: null,
+    pausedByVisibility: false,
     lastHash: '',
     renderGeneration: 0
   };
@@ -226,7 +226,7 @@
         done();
       };
 
-      var existing = document.querySelector('script[src*="youtube.com/iframe_api"]');
+      var existing = document.querySelector('script[src*="youtube.com/iframe_api"], script[src*="youtube-nocookie.com/iframe_api"]');
       if (existing) return;
 
       var tag = document.createElement('script');
@@ -306,7 +306,7 @@
     btn.style.cssText = [
       'position: fixed',
       posStyle,
-      'z-index: 9999',
+      'z-index: 10',
       'background: rgba(0, 0, 0, 0.6)',
       'border: 1px solid rgba(255, 255, 255, 0.2)',
       'border-radius: 50%',
@@ -437,6 +437,7 @@
 
       if (window.YT && window.YT.Player) {
         state.player = new window.YT.Player(playerDiv, {
+          host: 'https://www.youtube-nocookie.com',
           videoId: youtubeId,
           playerVars: {
             autoplay: 1,
@@ -534,6 +535,7 @@
     state.player = null;
     state.soundButton = null;
     state.isMuted = true;
+    state.pausedByVisibility = false;
     if (!keepCurrentItem) {
       state.currentItemId = null;
       state.currentMediaType = null;
@@ -570,6 +572,11 @@
   // ============================================================
 
   function checkAndRender() {
+    if (shouldRespectReducedMotion()) {
+      if (state.videoContainer) clearTrailer();
+      return;
+    }
+
     if (!isDetailPage()) {
       if (state.videoContainer) {
         clearTrailer();
@@ -613,18 +620,26 @@
       }
     });
 
-    state.observer = new MutationObserver(function () {
-      var newHash = window.location.hash;
-      if (newHash !== state.lastHash) {
-        state.lastHash = newHash;
-        setTimeout(checkAndRender, 300);
-      }
+    document.addEventListener('visibilitychange', function () {
+      if (!state.player) return;
+      try {
+        if (document.hidden) {
+          state.pausedByVisibility = true;
+          state.player.pauseVideo();
+        } else if (state.pausedByVisibility) {
+          state.pausedByVisibility = false;
+          state.player.playVideo();
+        }
+      } catch (e) { /* ignore */ }
     });
 
-    state.observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
+    var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var onMotionChange = function () { checkAndRender(); };
+    if (typeof motionQuery.addEventListener === 'function') {
+      motionQuery.addEventListener('change', onMotionChange);
+    } else if (typeof motionQuery.addListener === 'function') {
+      motionQuery.addListener(onMotionChange);
+    }
 
     state.lastHash = window.location.hash;
     setTimeout(checkAndRender, 1000);
