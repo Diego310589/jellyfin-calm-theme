@@ -12,7 +12,7 @@ Todas as mudanças relevantes deste projeto. Formato inspirado em Keep a Changel
 - Autenticação do script: usa `window.ApiClient` do cliente web (fallback `jellyfin_credentials`), em vez de chaves de `localStorage` que o Jellyfin 10.11 não usa.
 - Reuso da YouTube IFrame API quando outro plugin já a carregou.
 - `prefers-reduced-motion: reduce` agora impede o trailer de carregar/tocar (antes só desligava o fade).
-- Trailer pausa com a aba oculta e retoma ao voltar; navegação detectada só por `hashchange`, sem `MutationObserver` no `body` inteiro.
+- Trailer pausa com a aba oculta e retoma ao voltar; navegação detectada por `hashchange`/`popstate` e interceptação de `history.pushState`/`replaceState` (o roteador do Jellyfin nem sempre dispara `hashchange`), sem `MutationObserver` no `body` inteiro.
 - Player pelo domínio `youtube-nocookie.com`; botão de som com `z-index` moderado.
 - Ferramentas de auditoria: sem `--dir`, avisam e saem (antes auditavam a pasta atual); `check-selectors` reconhece classe em `className="..."` além de definição `.classe`.
 - Documentação: matriz de clientes corrigida — o app Android oficial carrega a interface web e recebe tema/script (verificado em 2027-01-01, após limpar o cache do app); a Fire TV, app nativo, não recebe.

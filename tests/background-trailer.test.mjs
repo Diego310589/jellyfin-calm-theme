@@ -18,7 +18,7 @@ function makeElement() {
   };
 }
 
-function runScript({ reducedMotion = false } = {}) {
+function runScript({ reducedMotion = false, initialHash = '#/details?id=abc123' } = {}) {
   const listeners = { window: {}, document: {} };
   const timers = [];
   const fetches = [];
@@ -35,13 +35,17 @@ function runScript({ reducedMotion = false } = {}) {
   };
 
   const window = {
-    location: { hash: '#/details?id=abc123', origin: 'http://jellyfin.local:8096' },
+    location: { hash: initialHash, origin: 'http://jellyfin.local:8096' },
     matchMedia: () => ({
       matches: reducedMotion,
       addEventListener() {},
       addListener() {},
     }),
     addEventListener: (name, fn) => { listeners.window[name] = fn; },
+    history: {
+      pushState(_state, _title, url) { if (url) window.location.hash = String(url).slice(String(url).indexOf('#')); },
+      replaceState(_state, _title, url) { if (url) window.location.hash = String(url).slice(String(url).indexOf('#')); },
+    },
     ApiClient: {
       getCurrentUserId: () => 'user1',
       accessToken: () => 'token1',
@@ -97,7 +101,7 @@ function runScript({ reducedMotion = false } = {}) {
     for (let i = 0; i < 10; i++) await Promise.resolve();
   }
 
-  return { listeners, fetches, players, document, flushTimers };
+  return { listeners, fetches, players, document, window, flushTimers };
 }
 
 test('autentica via ApiClient e cria player nocookie', async () => {
@@ -131,4 +135,14 @@ test('pausa com aba oculta e retoma ao voltar', async () => {
 
 test('sem MutationObserver no body', () => {
   assert.doesNotMatch(source, /MutationObserver/);
+});
+
+test('navegacao interna via pushState inicia o trailer sem recarregar', async () => {
+  const env = runScript({ initialHash: '#/home' });
+  await env.flushTimers();
+  assert.equal(env.players.length, 0);
+  env.window.history.pushState(null, '', '#/details?id=abc123');
+  await env.flushTimers();
+  assert.equal(env.fetches.length, 1);
+  assert.equal(env.players.length, 1);
 });

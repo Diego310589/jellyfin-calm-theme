@@ -612,13 +612,32 @@
   // ============================================================
 
   function setupNavigationObserver() {
-    window.addEventListener('hashchange', function () {
+    function onNavigate() {
       var newHash = window.location.hash;
       if (newHash !== state.lastHash) {
         state.lastHash = newHash;
         setTimeout(checkAndRender, 300);
       }
-    });
+    }
+
+    window.addEventListener('hashchange', onNavigate);
+    window.addEventListener('popstate', onNavigate);
+
+    // O roteador do Jellyfin troca a rota com history.pushState/replaceState,
+    // o que nem sempre dispara hashchange. Sem isto, o trailer so aparecia
+    // apos recarregar a pagina ja na tela de detalhes.
+    if (!window.__jfBgTrailerHistoryPatched) {
+      window.__jfBgTrailerHistoryPatched = true;
+      ['pushState', 'replaceState'].forEach(function (method) {
+        var original = window.history[method];
+        if (typeof original !== 'function') return;
+        window.history[method] = function () {
+          var result = original.apply(this, arguments);
+          onNavigate();
+          return result;
+        };
+      });
+    }
 
     document.addEventListener('visibilitychange', function () {
       if (!state.player) return;
